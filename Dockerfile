@@ -30,15 +30,19 @@ ARG MLFLOW_OIDC_AUTH_VERSION
 ARG MLFLOW_VERSION
 LABEL org.opencontainers.image.title="prokube MLflow OIDC Auth" \
       org.opencontainers.image.version="mlflow-${MLFLOW_VERSION}_oidc-${MLFLOW_OIDC_AUTH_VERSION}"
+# OpenShift's restricted-v2 SCC runs the container with an arbitrary UID and
+# GID 0, without a passwd entry or home directory: /mlflow belongs to group 0
+# with the owner's permissions, and HOME points at it.
 RUN apt-get update && apt-get install -y --no-install-recommends tini && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
-    adduser --disabled-password --gecos '' python && \
-    install -d -o python -g python /mlflow
+    adduser --disabled-password --gecos '' --uid 1000 python && \
+    install -d -o 1000 -g 0 -m 775 /mlflow
 WORKDIR /mlflow
-COPY --chown=python:python --from=builder /mlflow/.venv /mlflow/.venv
+COPY --chown=1000:0 --from=builder /mlflow/.venv /mlflow/.venv
 ENV PATH=/mlflow/.venv/bin:$PATH \
+    HOME=/mlflow \
     MLFLOW_OIDC_AUTH_VERSION=${MLFLOW_OIDC_AUTH_VERSION}
-USER python
+USER 1000
 EXPOSE 5000
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--app-name", "oidc-auth", "--backend-store-uri", "sqlite:///mlflow.db", "--default-artifact-root", "/mlflow/artifacts"]
