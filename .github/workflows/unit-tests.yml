@@ -117,9 +117,14 @@ jobs:
         env:
           MLFLOW_OIDC_TEST_POSTGRES_URI: postgresql+psycopg2://mlflow_oidc:mlflow_oidc@localhost:5432/mlflow_oidc_test
           SHARD_INDEX: ${{ matrix.shard }}
+        # Test against the MLflow version the image ships (Makefile), not whatever pip resolves:
+        # new MLflow releases add routes and jobs this fork has not mapped yet, which the coverage
+        # tests rightly flag. Bump MLFLOW_VERSION in the Makefile to move both together.
         run: |
           python -m pip install --upgrade pip
           pip install tox
+          printf 'mlflow==%s\n' "$(make -s print-mlflow-version)" > "${RUNNER_TEMP}/mlflow-constraint.txt"
+          export PIP_CONSTRAINT="${RUNNER_TEMP}/mlflow-constraint.txt"
           tox -e py -- "--shard-count=${SHARD_COUNT}" "--shard-index=${SHARD_INDEX}" --shard-report=shard-report.json --junitxml=junit.xml
       - name: Upload shard report
         if: always()
