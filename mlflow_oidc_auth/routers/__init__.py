@@ -107,7 +107,6 @@ _COPIED_ROUTE_FIELDS = (
     "openapi_extra",
     "generate_unique_id_function",
     "strict_content_type",
-    # FastAPI 0.16x request limits: the twin must enforce the same limits as the original.
     "max_body_size",
     "form_limits",
 )
