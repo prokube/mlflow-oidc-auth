@@ -3,7 +3,10 @@ MLFLOW_OIDC_AUTH_VERSION ?= 11.0.2
 IMAGE ?= mlflow-oidc-auth:mlflow-$(MLFLOW_VERSION)-oidc-$(MLFLOW_OIDC_AUTH_VERSION)
 PLATFORM ?= linux/amd64
 
-.PHONY: build-image smoke-image print-oidc-version
+.PHONY: build-image smoke-image print-oidc-version print-mlflow-version
+
+print-mlflow-version:
+	@printf '%s\n' '$(MLFLOW_VERSION)'
 
 print-oidc-version:
 	@printf '%s\n' '$(MLFLOW_OIDC_AUTH_VERSION)'

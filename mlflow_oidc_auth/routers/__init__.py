@@ -107,6 +107,8 @@ _COPIED_ROUTE_FIELDS = (
     "openapi_extra",
     "generate_unique_id_function",
     "strict_content_type",
+    "max_body_size",
+    "form_limits",
 )
 
 # Suffix appended to a twin's route name so ``url_path_for()`` stays unambiguous.
